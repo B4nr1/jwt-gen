@@ -1,0 +1,358 @@
+<div class="min-h-screen bg-slate-950 text-slate-100">
+  <header class="border-b border-slate-800 bg-slate-900/70 px-8 py-6">
+    <h1 class="text-2xl font-semibold tracking-tight">JWT Gen</h1>
+    <p class="mt-1 text-sm text-slate-400">Генератор JWT для Windows 11 (Tauri + Angular)</p>
+  </header>
+
+  <main class="mx-auto flex w-full max-w-5xl flex-col gap-8 px-8 py-10">
+    <nav class="flex flex-wrap gap-3 rounded-2xl border border-slate-800 bg-slate-900/40 p-2">
+      <button
+        class="rounded-xl px-4 py-2 text-sm font-semibold transition"
+        [ngClass]="
+          activeTab === 'generate'
+            ? 'bg-indigo-500 text-white shadow'
+            : 'text-slate-200 hover:bg-slate-800/70'
+        "
+        type="button"
+        (click)="setActiveTab('generate')"
+      >
+        Generate
+      </button>
+      <button
+        class="rounded-xl px-4 py-2 text-sm font-semibold transition"
+        [ngClass]="
+          activeTab === 'decode'
+            ? 'bg-indigo-500 text-white shadow'
+            : 'text-slate-200 hover:bg-slate-800/70'
+        "
+        type="button"
+        (click)="setActiveTab('decode')"
+      >
+        Decode
+      </button>
+      <button
+        class="rounded-xl px-4 py-2 text-sm font-semibold transition"
+        [ngClass]="
+          activeTab === 'verify'
+            ? 'bg-indigo-500 text-white shadow'
+            : 'text-slate-200 hover:bg-slate-800/70'
+        "
+        type="button"
+        (click)="setActiveTab('verify')"
+      >
+        Verify
+      </button>
+    </nav>
+
+    <section
+      *ngIf="activeTab === 'generate'"
+      class="rounded-2xl border border-slate-800 bg-slate-900/40 p-6 shadow-lg"
+    >
+      <div class="flex items-center justify-between gap-4">
+        <h2 class="text-lg font-semibold">Payload</h2>
+        <span class="text-xs text-slate-400">HS256</span>
+      </div>
+
+      <form class="mt-6 grid gap-4" (ngSubmit)="generateToken()">
+        <label class="grid gap-2 text-sm">
+          Issuer
+          <input
+            class="rounded-lg border border-slate-800 bg-slate-950 px-3 py-2 text-sm text-slate-100 focus:border-indigo-400 focus:outline-none"
+            placeholder="iss"
+            type="text"
+            [(ngModel)]="form.issuer"
+            name="issuer"
+          />
+        </label>
+
+        <label class="grid gap-2 text-sm">
+          Subject
+          <input
+            class="rounded-lg border border-slate-800 bg-slate-950 px-3 py-2 text-sm text-slate-100 focus:border-indigo-400 focus:outline-none"
+            placeholder="sub"
+            type="text"
+            [(ngModel)]="form.subject"
+            name="subject"
+          />
+        </label>
+
+        <label class="grid gap-2 text-sm">
+          Audience
+          <input
+            class="rounded-lg border border-slate-800 bg-slate-950 px-3 py-2 text-sm text-slate-100 focus:border-indigo-400 focus:outline-none"
+            placeholder="aud"
+            type="text"
+            [(ngModel)]="form.audience"
+            name="audience"
+          />
+        </label>
+
+        <label class="grid gap-2 text-sm">
+          <span class="flex flex-wrap items-center justify-between gap-3">
+            Expired At
+            <span class="flex items-center gap-2 text-xs text-slate-400">
+              Time
+              <span class="inline-flex rounded-lg border border-slate-700 bg-slate-900 p-0.5">
+                <button
+                  class="rounded-md px-2 py-1 text-[11px] uppercase tracking-wide transition"
+                  [ngClass]="
+                    expiredAtMode === 'local'
+                      ? 'bg-indigo-500 text-white'
+                      : 'text-slate-300 hover:text-white'
+                  "
+                  type="button"
+                  (click)="setExpiredAtMode('local')"
+                >
+                  Local
+                </button>
+                <button
+                  class="rounded-md px-2 py-1 text-[11px] uppercase tracking-wide transition"
+                  [ngClass]="
+                    expiredAtMode === 'utc'
+                      ? 'bg-indigo-500 text-white'
+                      : 'text-slate-300 hover:text-white'
+                  "
+                  type="button"
+                  (click)="setExpiredAtMode('utc')"
+                >
+                  UTC
+                </button>
+              </span>
+            </span>
+          </span>
+          <input
+            class="rounded-lg border border-slate-800 bg-slate-950 px-3 py-2 text-sm text-slate-100 focus:border-indigo-400 focus:outline-none"
+            placeholder="YYYY-MM-DD HH:mm"
+            type="datetime-local"
+            [(ngModel)]="form.expiredAt"
+            name="expiredAt"
+            required
+          />
+          <div class="flex flex-wrap items-center gap-2 text-xs text-slate-400">
+            <span>TTL presets:</span>
+            <button
+              class="rounded-md border border-slate-700 bg-slate-900 px-2 py-1 text-[11px] uppercase tracking-wide text-slate-200 hover:border-indigo-400"
+              type="button"
+              (click)="applyTtlPreset(15)"
+            >
+              15m
+            </button>
+            <button
+              class="rounded-md border border-slate-700 bg-slate-900 px-2 py-1 text-[11px] uppercase tracking-wide text-slate-200 hover:border-indigo-400"
+              type="button"
+              (click)="applyTtlPreset(60)"
+            >
+              1h
+            </button>
+            <button
+              class="rounded-md border border-slate-700 bg-slate-900 px-2 py-1 text-[11px] uppercase tracking-wide text-slate-200 hover:border-indigo-400"
+              type="button"
+              (click)="applyTtlPreset(1440)"
+            >
+              24h
+            </button>
+          </div>
+          <span *ngIf="submitted && !form.expiredAt" class="text-xs text-rose-400">
+            Expired At обязателен.
+          </span>
+        </label>
+
+        <label class="grid gap-2 text-sm">
+          <span class="flex items-center justify-between">
+            Secret
+            <button
+              class="rounded-md border border-slate-700 bg-slate-800 px-3 py-1 text-xs uppercase tracking-wide text-slate-200 hover:border-indigo-400"
+              type="button"
+              (click)="copySecret()"
+            >
+              Copy
+            </button>
+          </span>
+          <input
+            class="rounded-lg border border-slate-800 bg-slate-950 px-3 py-2 text-sm text-slate-100 focus:border-indigo-400 focus:outline-none"
+            placeholder="secret"
+            type="password"
+            [(ngModel)]="form.secret"
+            name="secret"
+            required
+          />
+          <span *ngIf="submitted && !form.secret" class="text-xs text-rose-400">
+            Secret обязателен.
+          </span>
+        </label>
+
+        <div class="grid gap-2">
+          <button
+            class="mt-2 w-full rounded-lg bg-indigo-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-400 disabled:cursor-not-allowed disabled:bg-indigo-400/50"
+            type="submit"
+            [disabled]="isLoading"
+          >
+            <span *ngIf="!isLoading">Generate</span>
+            <span *ngIf="isLoading">Generating...</span>
+          </button>
+          <span *ngIf="errorMessage" class="text-sm text-rose-400">{{ errorMessage }}</span>
+          <span *ngIf="copyMessage" class="text-xs text-emerald-400">{{ copyMessage }}</span>
+        </div>
+      </form>
+    </section>
+
+    <section
+      *ngIf="activeTab === 'generate'"
+      class="rounded-2xl border border-slate-800 bg-slate-900/40 p-6"
+    >
+      <div class="flex items-center justify-between gap-4">
+        <h2 class="text-lg font-semibold">Result</h2>
+        <button
+          class="rounded-md border border-slate-700 bg-slate-800 px-3 py-1 text-xs uppercase tracking-wide text-slate-200 hover:border-indigo-400"
+          type="button"
+          (click)="copyToken()"
+        >
+          Copy Token
+        </button>
+      </div>
+      <div class="mt-4 grid gap-4">
+        <label class="grid gap-2 text-sm">
+          JWT Token
+          <textarea
+            class="min-h-[120px] rounded-lg border border-slate-800 bg-slate-950 px-3 py-2 text-sm text-slate-100"
+            placeholder="Generated token will appear here"
+            readonly
+            [value]="token"
+          ></textarea>
+        </label>
+        <label class="grid gap-2 text-sm">
+          Payload JSON
+          <textarea
+            class="min-h-[160px] rounded-lg border border-slate-800 bg-slate-950 px-3 py-2 text-sm text-slate-100"
+            placeholder="Generated payload will appear here"
+            readonly
+            [value]="payloadPretty"
+          ></textarea>
+        </label>
+      </div>
+    </section>
+
+    <section
+      *ngIf="activeTab === 'decode'"
+      class="rounded-2xl border border-slate-800 bg-slate-900/40 p-6 shadow-lg"
+    >
+      <div class="flex items-center justify-between gap-4">
+        <h2 class="text-lg font-semibold">Decode JWT</h2>
+        <span class="text-xs text-slate-400">без проверки подписи</span>
+      </div>
+
+      <div class="mt-6 grid gap-4">
+        <label class="grid gap-2 text-sm">
+          JWT Token
+          <textarea
+            class="min-h-[120px] rounded-lg border border-slate-800 bg-slate-950 px-3 py-2 text-sm text-slate-100"
+            placeholder="Paste JWT token"
+            [(ngModel)]="decodeTokenInput"
+            name="decodeToken"
+          ></textarea>
+        </label>
+        <button
+          class="w-full rounded-lg bg-indigo-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-400 disabled:cursor-not-allowed disabled:bg-indigo-400/50"
+          type="button"
+          (click)="decodeToken()"
+          [disabled]="isDecodeLoading"
+        >
+          <span *ngIf="!isDecodeLoading">Decode</span>
+          <span *ngIf="isDecodeLoading">Decoding...</span>
+        </button>
+        <span *ngIf="decodeError" class="text-sm text-rose-400">{{ decodeError }}</span>
+      </div>
+
+      <div class="mt-6 grid gap-4 md:grid-cols-2">
+        <label class="grid gap-2 text-sm">
+          Header JSON
+          <textarea
+            class="min-h-[160px] rounded-lg border border-slate-800 bg-slate-950 px-3 py-2 text-sm text-slate-100"
+            placeholder="Decoded header will appear here"
+            readonly
+            [value]="decodeHeader"
+          ></textarea>
+        </label>
+        <label class="grid gap-2 text-sm">
+          Payload JSON
+          <textarea
+            class="min-h-[160px] rounded-lg border border-slate-800 bg-slate-950 px-3 py-2 text-sm text-slate-100"
+            placeholder="Decoded payload will appear here"
+            readonly
+            [value]="decodePayload"
+          ></textarea>
+        </label>
+      </div>
+    </section>
+
+    <section
+      *ngIf="activeTab === 'verify'"
+      class="rounded-2xl border border-slate-800 bg-slate-900/40 p-6 shadow-lg"
+    >
+      <div class="flex items-center justify-between gap-4">
+        <h2 class="text-lg font-semibold">Verify JWT</h2>
+        <span class="text-xs text-slate-400">HS256 + exp</span>
+      </div>
+
+      <div class="mt-6 grid gap-4">
+        <label class="grid gap-2 text-sm">
+          JWT Token
+          <textarea
+            class="min-h-[120px] rounded-lg border border-slate-800 bg-slate-950 px-3 py-2 text-sm text-slate-100"
+            placeholder="Paste JWT token"
+            [(ngModel)]="verifyForm.token"
+            name="verifyToken"
+          ></textarea>
+        </label>
+        <label class="grid gap-2 text-sm">
+          Secret
+          <input
+            class="rounded-lg border border-slate-800 bg-slate-950 px-3 py-2 text-sm text-slate-100 focus:border-indigo-400 focus:outline-none"
+            placeholder="secret"
+            type="password"
+            [(ngModel)]="verifyForm.secret"
+            name="verifySecret"
+          />
+        </label>
+        <button
+          class="w-full rounded-lg bg-indigo-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-400 disabled:cursor-not-allowed disabled:bg-indigo-400/50"
+          type="button"
+          (click)="verifyToken()"
+          [disabled]="isVerifyLoading"
+        >
+          <span *ngIf="!isVerifyLoading">Verify</span>
+          <span *ngIf="isVerifyLoading">Verifying...</span>
+        </button>
+        <div *ngIf="verifyValid !== null" class="text-sm font-semibold">
+          <span
+            [ngClass]="verifyValid ? 'text-emerald-400' : 'text-rose-400'"
+          >
+            {{ verifyValid ? 'Signature valid' : 'Signature invalid' }}
+          </span>
+        </div>
+        <span *ngIf="verifyError" class="text-sm text-rose-400">{{ verifyError }}</span>
+      </div>
+
+      <div class="mt-6 grid gap-4 md:grid-cols-2">
+        <label class="grid gap-2 text-sm">
+          Header JSON
+          <textarea
+            class="min-h-[160px] rounded-lg border border-slate-800 bg-slate-950 px-3 py-2 text-sm text-slate-100"
+            placeholder="Verified header will appear here"
+            readonly
+            [value]="verifyHeader"
+          ></textarea>
+        </label>
+        <label class="grid gap-2 text-sm">
+          Payload JSON
+          <textarea
+            class="min-h-[160px] rounded-lg border border-slate-800 bg-slate-950 px-3 py-2 text-sm text-slate-100"
+            placeholder="Verified payload will appear here"
+            readonly
+            [value]="verifyPayload"
+          ></textarea>
+        </label>
+      </div>
+    </section>
+  </main>
+</div>

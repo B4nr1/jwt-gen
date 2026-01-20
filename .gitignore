@@ -1,0 +1,5 @@
+/node_modules/
+package-lock.json
+.angular/
+src-tauri/Cargo.lock
+src-tauri/target/
