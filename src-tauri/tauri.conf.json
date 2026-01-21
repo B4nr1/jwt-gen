@@ -6,8 +6,8 @@
 
   "build": {
     "beforeDevCommand": "npm run start",
-    "beforeBuildCommand": "npm run build",
     "devUrl": "http://localhost:4200",
+    "beforeBuildCommand": "npm run build",
     "frontendDist": "../dist/jwt-gen"
   },
 

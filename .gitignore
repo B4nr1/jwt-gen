@@ -5,3 +5,4 @@ src-tauri/Cargo.lock
 src-tauri/target/
 src-tauri/gen/
 .idea
+dist/

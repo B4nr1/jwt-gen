@@ -40,4 +40,6 @@ fn main() {
         .invoke_handler(tauri::generate_handler![generate_jwt])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
+
+    app_lib::run();
 }
