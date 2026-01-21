@@ -1,15 +1,17 @@
 {
+  "productName": "JWT Gen",
+  "version": "0.1.0",
+  "identifier": "com.jwtgen.desktop",
+  "mainBinaryName": "jwt-gen",
+
   "build": {
     "beforeDevCommand": "npm run start",
     "beforeBuildCommand": "npm run build",
-    "devPath": "http://localhost:4200",
-    "distDir": "../dist/jwt-gen"
+    "devUrl": "http://localhost:4200",
+    "frontendDist": "../dist/jwt-gen"
   },
-  "package": {
-    "productName": "JWT Gen",
-    "version": "0.1.0"
-  },
-  "tauri": {
+
+  "app": {
     "windows": [
       {
         "title": "JWT Gen",
@@ -20,14 +22,14 @@
     ],
     "security": {
       "csp": null
-    },
-    "bundle": {
-      "active": true,
-      "targets": "all",
-      "identifier": "com.jwtgen.desktop",
-      "icon": [
-        "icons/icon.ico"
-      ]
     }
-  }
+  },
+
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "icon": ["icons/icon.ico"]
+  },
+
+  "plugins": {}
 }

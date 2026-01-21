@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { invoke } from '@tauri-apps/api/tauri';
+import { invoke } from "@tauri-apps/api/core";
 
 export interface GenerateRequest {
   // Rust backend expects: { payload, secret, algorithm? }
